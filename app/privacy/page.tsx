@@ -90,7 +90,10 @@ export default function Privacy() {
 
       <footer>
         <div className="foot-row">
-          <div>© {new Date().getFullYear()} Odù · an Ax3 Media project</div>
+          <div>
+            © {new Date().getFullYear()} Odù · an{' '}
+            <a href="https://www.ax3media.net" target="_blank" rel="noopener noreferrer">Ax3 Media</a> project
+          </div>
           <div className="foot-links"><Link href="/">Home</Link></div>
         </div>
       </footer>

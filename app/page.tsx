@@ -20,7 +20,6 @@ export default function Home() {
             <span className="name serif">Odù</span>
           </div>
           <div className="nav-links">
-            <a href="#features">Features</a>
             <Link href="/privacy">Privacy</Link>
           </div>
         </nav>
@@ -35,9 +34,9 @@ export default function Home() {
           </p>
           <div className="cta-row">
             <a className="btn" href={PLAY_URL}>Get it on Google Play</a>
-            <a className="btn ghost" href="#features">Explore features</a>
+            <span className="btn ghost soon">iPhone — coming soon</span>
           </div>
-          <p className="free-note">Free to start · Odù Pro unlocks the full course & alphabet</p>
+          <p className="free-note">Free to start · Odù Pro unlocks the full course &amp; alphabet</p>
         </header>
 
         <section id="features" className="features">
@@ -56,12 +55,16 @@ export default function Home() {
           <div className="cta-row">
             <a className="btn" href={PLAY_URL}>Download Odù</a>
           </div>
+          <p className="free-note">On Android today · iPhone version coming soon</p>
         </section>
       </div>
 
       <footer>
         <div className="container foot-row">
-          <div>© {new Date().getFullYear()} Odù · an Ax3 Media project</div>
+          <div>
+            © {new Date().getFullYear()} Odù · an{' '}
+            <a href="https://www.ax3media.net" target="_blank" rel="noopener noreferrer">Ax3 Media</a> project
+          </div>
           <div className="foot-links">
             <Link href="/privacy">Privacy Policy</Link>
             <Link href="/delete-account">Delete account</Link>

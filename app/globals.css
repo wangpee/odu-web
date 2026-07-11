@@ -64,6 +64,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   border: 1px solid var(--line); box-shadow: none;
 }
 .btn.ghost:hover { color: var(--text); }
+.btn.soon { cursor: default; opacity: .8; }
+.btn.soon:hover { transform: none; }
 .free-note { color: var(--faint); font-size: 14px; margin-top: 16px; }
 
 /* ---- Features ---- */
