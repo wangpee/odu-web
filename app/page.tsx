@@ -64,6 +64,7 @@ export default function Home() {
           <div>© {new Date().getFullYear()} Odù · an Ax3 Media project</div>
           <div className="foot-links">
             <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/delete-account">Delete account</Link>
             <a href="mailto:peejay4mi@gmail.com">Contact</a>
           </div>
         </div>
