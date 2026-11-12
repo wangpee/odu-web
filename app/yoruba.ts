@@ -70,6 +70,8 @@ export const CROSSWORD = 'Àdììtú Ọ̀rọ̀';
 export const PAIRS = 'Kíákíá';
 export const PROVERB = 'Òwe';
 export const WELCOME = 'Ẹ káàbọ̀';
+/** "Sorry / Take it easy": the word on the 404 page. */
+export const SORRY = 'Pẹ̀lẹ́';
 
 /** Where in the odu repo each string comes from (path relative to that repo). */
 export const YORUBA_SOURCES: Record<string, string> = {
@@ -92,6 +94,7 @@ export const YORUBA_SOURCES: Record<string, string> = {
   [PAIRS]: 'src/screens/GamesScreen.tsx',
   [PROVERB]: 'src/screens/PaywallScreen.tsx',
   [WELCOME]: 'src/data/vocabulary.ts',
+  [SORRY]: 'src/data/vocabulary.ts',
 };
 
 export const YORUBA_STRINGS: string[] = Object.keys(YORUBA_SOURCES);

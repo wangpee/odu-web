@@ -10,6 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 // Node strips the types from this file on import (it holds only erasable syntax).
 import {
+  SORRY,
   AUDIO_WORDS,
   EVERYDAY_WORDS,
   TONE_WORDS,
@@ -92,9 +93,12 @@ test("the built landing page shows every Yorùbá string, still NFC", (t) => {
   if (!existsSync(indexPath)) return t.skip("run `npm run build` first");
   const html = readFileSync(indexPath, "utf8");
   assert.equal(html, html.normalize("NFC"), "out/index.html is not NFC");
+  // Every string is on the landing page except the one the 404 page uses.
   const text = visibleText(html);
+  const lost = visibleText(readFileSync(join(root, "out", "404.html"), "utf8"));
   for (const word of YORUBA_STRINGS) {
-    assert.ok(text.includes(word), `"${word}" is not on the built page`);
+    const where = word === SORRY ? lost : text;
+    assert.ok(where.includes(word), `"${word}" is not on the built page`);
   }
 });
 
