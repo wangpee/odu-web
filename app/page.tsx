@@ -1,77 +1,54 @@
-import Link from 'next/link';
-import { Emblem } from './emblem';
-
-const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.odu001.app';
-
-const FEATURES = [
-  { ic: '🔊', h: 'Authentic voice', p: 'Every lesson word spoken in real Yorùbá, with correct tones.' },
-  { ic: '📚', h: 'Thousands of lessons', p: '34 themed units, from greetings to the market — years of learning.' },
-  { ic: '🔤', h: 'The alphabet', p: 'Master the Àbídí — all 25 letters and their true sounds.' },
-  { ic: '🔥', h: 'A daily habit', p: 'Streaks, stories and a fresh challenge every single day.' },
-];
+import { PlayBadge } from './play-badge';
+import { PLAY_URL } from './site';
+import { SiteFooter } from './site-footer';
+import { SiteHeader } from './site-header';
+import { ToneCard } from './tone-card';
+import { APP_NAME, LANGUAGE } from './yoruba';
 
 export default function Home() {
   return (
     <>
-      <div className="container">
-        <nav className="nav">
-          <div className="brandmark">
-            <Emblem size={34} />
-            <span className="name serif">Odù</span>
-          </div>
-          <div className="nav-links">
-            <Link href="/privacy">Privacy</Link>
-          </div>
-        </nav>
-
-        <header className="hero">
-          <Emblem size={92} />
-          <h1 className="serif">Odù</h1>
-          <p className="tag serif">Learn to speak Yorùbá — beautifully.</p>
-          <p className="sub">
-            Authentic voice, real tones, and thousands of lessons. The elegant way into one of
-            the world&apos;s great living languages.
-          </p>
-          <div className="cta-row">
-            <a className="btn" href={PLAY_URL}>Get it on Google Play</a>
-            <span className="btn ghost soon">iPhone — coming soon</span>
-          </div>
-          <p className="free-note">Free to start · Odù Pro unlocks the full course &amp; alphabet</p>
-        </header>
-
-        <section id="features" className="features">
-          {FEATURES.map((f) => (
-            <div className="card" key={f.h}>
-              <div className="ic">{f.ic}</div>
-              <h3>{f.h}</h3>
-              <p>{f.p}</p>
+      <div className="hero-ground">
+        <SiteHeader />
+        <main>
+          {/*
+            Four blocks: the claim, the explanation, the proof (the tone card)
+            and the download. On a phone the explanation drops to the end so the
+            claim, the card and the badge all sit on the first screen. From lg up
+            the card takes the right-hand columns and the rest reads down the left.
+          */}
+          <section className="shell grid grid-cols-12 gap-x-6 gap-y-8 pb-16 pt-4 sm:pt-12 lg:grid-rows-[auto_auto_1fr] lg:gap-y-0 lg:pb-32 lg:pt-24">
+            <div className="col-span-12 lg:col-span-6 lg:row-start-1">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted">
+                A {LANGUAGE} course for Android
+              </p>
+              <h1 className="hero-title mt-4 lg:mt-5">In {LANGUAGE}, the tone is the word.</h1>
             </div>
-          ))}
-        </section>
 
-        <section className="strip">
-          <h2 className="serif">Ẹ kú àfọ̀wọ́kọ̀ — happy learning</h2>
-          <p>Join thousands discovering the language of the Yorùbá people.</p>
-          <div className="cta-row">
-            <a className="btn" href={PLAY_URL}>Download Odù</a>
-          </div>
-          <p className="free-note">On Android today · iPhone version coming soon</p>
-        </section>
+            <p className="order-last col-span-12 max-w-[34rem] text-lg leading-[1.6] text-muted lg:order-none lg:col-span-6 lg:row-start-2 lg:mt-6">
+              Say a word on the wrong pitch and you have said a different word. {APP_NAME} teaches
+              the tones along with the vocabulary, with every lesson word spoken aloud, so what you
+              say means what you intend.
+            </p>
+
+            <div className="col-span-12 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1 lg:mt-6">
+              <ToneCard />
+            </div>
+
+            <div className="col-span-12 lg:col-span-6 lg:row-start-3 lg:mt-10">
+              <PlayBadge />
+              <p className="mt-5 text-base text-alabaster lg:mt-6">
+                Free to start. <span className="text-gold">{APP_NAME} Pro</span> unlocks the full course.{' '}
+                <a href={PLAY_URL} className="text-link">
+                  See the Play Store listing
+                </a>
+              </p>
+              <p className="mt-2 text-sm text-muted">Android only for now. {APP_NAME} is not on iPhone yet.</p>
+            </div>
+          </section>
+        </main>
       </div>
-
-      <footer>
-        <div className="container foot-row">
-          <div>
-            © {new Date().getFullYear()} Odù · an{' '}
-            <a href="https://www.ax3media.net" target="_blank" rel="noopener noreferrer">Ax3 Media</a> project
-          </div>
-          <div className="foot-links">
-            <Link href="/privacy">Privacy Policy</Link>
-            <Link href="/delete-account">Delete account</Link>
-            <a href="mailto:peejay4mi@gmail.com">Contact</a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

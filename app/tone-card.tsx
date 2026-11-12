@@ -1,0 +1,66 @@
+import { TONE_MARKS, TONE_WORDS, type Pitch } from './yoruba';
+
+// Where each pitch sits in the 88x44 contour drawing: high at the top.
+const LEVEL: Record<Pitch, number> = { high: 8, mid: 22, low: 36 };
+
+/** Two dashes, one per syllable, drawn at the height the voice sits. */
+function Contour({ pitches }: { pitches: [Pitch, Pitch] }) {
+  return (
+    <svg width="88" height="44" viewBox="0 0 88 44" aria-hidden="true" className="shrink-0">
+      <g stroke="var(--color-paper-line)" strokeWidth="1">
+        <path d="M0 8H88M0 22H88M0 36H88" />
+      </g>
+      <g stroke="var(--color-gold-ink)" strokeWidth="5" strokeLinecap="round">
+        <path d={`M10 ${LEVEL[pitches[0]]}H36`} />
+        <path d={`M52 ${LEVEL[pitches[1]]}H78`} />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * The tone demo: one spelling, three words. Each row is a full-width block with
+ * the word on the left and its pitch on the right, so milestone 2 can turn the
+ * row into the tap target and draw the waveform where the contour sits.
+ */
+export function ToneCard() {
+  return (
+    <div className="tone-stage">
+      <div className="tone-cloth" aria-hidden="true" />
+      <section className="tone-card" aria-labelledby="tone-card-title">
+        <header className="flex items-baseline justify-between gap-4 px-5 pb-3 pt-4 sm:px-8 sm:pb-4 sm:pt-7">
+          <h2 id="tone-card-title" lang="yo" className="font-display text-xl font-semibold text-paper-ink">
+            {TONE_MARKS}
+          </h2>
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-paper-muted">Tone marks</p>
+        </header>
+
+        <ul>
+          {TONE_WORDS.map((word) => (
+            <li
+              key={word.slug}
+              className="flex items-center justify-between gap-4 border-t border-paper-line px-5 py-3 sm:px-8 sm:py-5"
+            >
+              <div>
+                <p lang="yo" className="tone-word">
+                  {word.yo}
+                </p>
+                <p className="mt-1 text-base text-paper-muted sm:mt-2">{word.en}</p>
+              </div>
+              <div className="flex flex-col items-end gap-2">
+                <Contour pitches={word.pitches} />
+                <p className="text-xs font-medium uppercase tracking-[0.14em] text-gold-ink">
+                  {word.pitches.join(', ')}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <p className="border-t border-paper-line px-5 py-4 text-balance font-display text-lg leading-snug text-paper-ink sm:px-8 sm:py-6">
+          Same letters, three words. The tone marks decide.
+        </p>
+      </section>
+    </div>
+  );
+}
