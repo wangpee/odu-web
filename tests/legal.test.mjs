@@ -1,7 +1,7 @@
 // The privacy policy and the delete-account page are legal text the Play Store
 // links to. The rebuild restyled them and swapped em dashes for other
 // punctuation; it must not have changed a single word. This compares the words
-// of each page, in order, with the version on `main` (what is live).
+// of each page, in order, with the last version before the rebuild (commit 5265f3a, live until 12 Nov 2026).
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -11,15 +11,15 @@ import assert from "node:assert/strict";
 const root = join(import.meta.dirname, "..");
 const PAGES = ["app/privacy/page.tsx", "app/delete-account/page.tsx"];
 
-function onMain(path) {
+function beforeRebuild(path) {
   try {
-    return execFileSync("git", ["show", `main:${path}`], { cwd: root, encoding: "utf8", maxBuffer: 8 << 20 });
+    return execFileSync("git", ["show", `5265f3a:${path}`], { cwd: root, encoding: "utf8", maxBuffer: 8 << 20 });
   } catch {
     return null;
   }
 }
 
-// The document body: everything inside <article> on main, inside <LegalShell>
+// The document body: everything inside <article> in that commit, inside <LegalShell>
 // now. Tags, JSX expressions and punctuation are dropped; words are kept.
 function words(source, open, close) {
   const start = source.indexOf(open);
@@ -39,13 +39,13 @@ function words(source, open, close) {
 }
 
 for (const path of PAGES) {
-  test(`${path}: same words, same order, as on main`, (t) => {
-    const before = onMain(path);
-    if (before === null) return t.skip("no `main` branch in this checkout");
+  test(`${path}: same words, same order, as before the rebuild`, (t) => {
+    const before = beforeRebuild(path);
+    if (before === null) return t.skip("commit 5265f3a is not in this checkout");
     const after = readFileSync(join(root, path), "utf8");
     const was = words(before, '<article className="doc">', "</article>");
     const is = words(after, "<LegalShell>", "</LegalShell>");
-    assert.ok(was.length > 100, "the page on main looks empty");
+    assert.ok(was.length > 100, "the page before the rebuild looks empty");
     assert.deepEqual(is, was);
   });
 
