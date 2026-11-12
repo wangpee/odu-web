@@ -117,3 +117,30 @@ test("the phone download bar ships hidden and inert until the visitor scrolls", 
   const css = readdirSync(cssDir).filter((f) => f.endsWith(".css")).map((f) => readFileSync(join(cssDir, f), "utf8")).join("");
   assert.match(css, /@media \(min-width:\s?(1024px|64rem)\)\{[^}]*\.sticky-download\{display:none\}/, "the bar is not hidden on desktop");
 });
+
+// Peejay's decision of 12 Nov 2026: the voice is part of Odù Pro, and the site
+// calls it what it is, an AI text-to-speech voice.
+test("the voice is described as AI text-to-speech and as part of Pro, never as free", (t) => {
+  if (needBuild(t)) return;
+  const text = (markup) => markup.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const section = (id) => {
+    const from = html.indexOf(`<section id="${id}"`);
+    assert.ok(from >= 0, `no #${id} section`);
+    return html.slice(from, html.indexOf("</section>", from));
+  };
+  // The two plan lists, in page order: Free, then Odù Pro.
+  const lists = [...section("pro").matchAll(/<ul class="plan[^"]*">[\s\S]*?<\/ul>/g)].map((m) => text(m[0]));
+  assert.equal(lists.length, 2);
+  const [freeList, proList] = lists;
+  assert.match(proList, /An AI text-to-speech voice for Yorùbá/, "the Pro list does not name the voice");
+  assert.doesNotMatch(freeList, /voice|audio|spoken|hear|listen/i, "the free list suggests free audio");
+
+  const faq = text(section("questions"));
+  assert.match(faq, /It is an AI text-to-speech voice made for Yorùbá/);
+  assert.match(faq, /not a recording of a person/);
+  assert.match(faq, /The voice comes with Odù Pro/);
+
+  assert.doesNotMatch(visible, /every lesson word spoken aloud/, "the hero still implies free users hear every word");
+  assert.doesNotMatch(visible, /native voice|native speaker|human voice/i, "the voice is text-to-speech; do not call it native");
+  assert.match(visible, /With Odù Pro, an AI voice made for Yorùbá says each word aloud/);
+});

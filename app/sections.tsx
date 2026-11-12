@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { hasRecording } from './audio-files';
 import { AudioWord } from './audio-word';
 import { DownloadAction, HideOnIos } from './download';
@@ -255,7 +254,7 @@ export function FreeAndPro() {
             <h3 className="font-display text-2xl font-semibold text-gold-ink">{APP_NAME} Pro</h3>
             <ul className="plan mt-5">
               <li>The other {UNIT_COUNT - 1} units of the course</li>
-              <li>A {LANGUAGE} voice on lesson words, the alphabet and the tone course</li>
+              <li>An AI text-to-speech voice for {LANGUAGE} on lesson words, the alphabet and the tone course</li>
               <li>
                 <Yo>{ALPHABET}</Yo>, the alphabet guide
               </li>
@@ -299,9 +298,9 @@ const QUESTIONS: { q: string; a: React.ReactNode }[] = [
     q: `Is the voice real ${LANGUAGE}?`,
     a: (
       <>
-        It is a text-to-speech voice made for {LANGUAGE}, so it pronounces the tones. It is not your phone’s
-        built-in voice, which reads {LANGUAGE} words as if they were English, and it is not a studio recording
-        of a person.
+        It is an AI text-to-speech voice made for {LANGUAGE}, so it pronounces the tones. It is not a recording
+        of a person, and it is not your phone’s built-in voice, which reads {LANGUAGE} words as if they were
+        English. The voice comes with {APP_NAME} Pro.
       </>
     ),
   },
@@ -310,8 +309,8 @@ const QUESTIONS: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         Partly. The words and exercises are stored in the app. You need a connection to sign in, to keep your
-        progress in step across devices, and to hear a word for the first time. After that the audio for that
-        word is kept on your phone.
+        progress in step across devices, and, on {APP_NAME} Pro, to hear a word for the first time. After that
+        the audio for that word is kept on your phone.
       </>
     ),
   },
@@ -334,9 +333,9 @@ const QUESTIONS: { q: string; a: React.ReactNode }[] = [
       <>
         In the app, open Profile, go to Account &amp; data and tap Delete account. If you cannot get into the
         app, the{' '}
-        <Link href="/delete-account" prefetch={false} className="text-link">
+        <a href="/delete-account" className="text-link">
           delete account page
-        </Link>{' '}
+        </a>{' '}
         explains the other way.
       </>
     ),

@@ -1,4 +1,5 @@
 import { DownloadAction, HideOnIos, StickyDownload } from './download';
+import { APP_JSON_LD } from './meta';
 import { Closing, EverydayWords, Faq, FreeAndPro, Habit, Inside } from './sections';
 import { PLAY_URL } from './site';
 import { SiteFooter } from './site-footer';
@@ -6,9 +7,17 @@ import { SiteHeader } from './site-header';
 import { ToneCard } from './tone-card';
 import { APP_NAME, LANGUAGE } from './yoruba';
 
+// JSON escape for "<", so the data can never close its own script tag.
+const LT = '\\u003c';
+
 export default function Home() {
   return (
     <>
+      {/* Data for search engines, not a script that runs. "<" is escaped so the text cannot close the tag. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(APP_JSON_LD).replaceAll('<', LT) }}
+      />
       <SiteHeader />
       <main>
         <div id="top" className="hero-ground pt-20">
@@ -28,8 +37,8 @@ export default function Home() {
 
             <p className="order-last col-span-12 max-w-[34rem] text-lg leading-[1.6] text-muted lg:order-none lg:col-span-6 lg:row-start-2 lg:mt-6">
               Say a word on the wrong pitch and you have said a different word. {APP_NAME} teaches
-              the tones along with the vocabulary, with every lesson word spoken aloud, so what you
-              say means what you intend.
+              the tones along with the vocabulary, so what you say means what you intend. With{' '}
+              {APP_NAME} Pro, an AI voice made for {LANGUAGE} says each word aloud.
             </p>
 
             <div className="col-span-12 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1 lg:mt-6">
