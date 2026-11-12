@@ -2,6 +2,8 @@
 
 The marketing site for Odù, the Learn Yorùbá app (odu.ax3media.net). Next.js 16, exported as plain static HTML: no server, no database, no forms.
 
+Pages: `/` (the landing page), `/privacy`, `/delete-account`, a designed 404, plus `sitemap.xml` and `robots.txt`. The Play Console links to `/privacy` and `/delete-account`; those two URLs must never change.
+
 ## Run it
 
 Node is not on PATH on the studio machine, so call it by its full path (shown here as `node`).
@@ -19,9 +21,12 @@ Stop the dev server before building, and clear `.next` first.
 node node_modules/typescript/bin/tsc --noEmit
 node node_modules/next/dist/bin/next build           # writes out/
 node --test tests/*.test.mjs
+node scripts/serve-out.mjs                           # the built site on http://localhost:3048
 ```
 
-The tests read the built `out/` folder, so build first. Several of them compare the site against the app's source in `../odu` (spellings, counts); on a machine without that folder they are skipped.
+The tests read the built `out/` folder, so build first. Several of them compare the site against the app's source in `../odu` (spellings, counts) and against the `main` branch (the legal text); on a machine without those they are skipped.
+
+`serve-out.mjs` serves `out/` with the same headers Vercel sends (it reads `vercel.json`), so a page that works there works under the real Content-Security-Policy.
 
 ## Add the word recordings
 
@@ -46,12 +51,26 @@ The list of words is `AUDIO_WORDS` in `app/yoruba.ts`. The page and the script b
 
 - `app/yoruba.ts`: every Yorùbá string on the site, each with the file in the app repo it was copied from.
 - `app/facts.ts`: every number the page states about the app (units, letters, stories), checked against the app repo by `tests/facts.test.mjs`.
-- `app/sections.tsx`: the sections below the hero. `app/tone-card.tsx`: the hero card.
+- `app/page.tsx`: the hero. `app/sections.tsx`: the sections below it. `app/tone-card.tsx`: the hero card.
+- `app/privacy/`, `app/delete-account/`: the legal text, framed by `app/legal-shell.tsx`. `tests/legal.test.mjs` fails if a word differs from `main`.
+- `app/not-found.tsx`: the 404 page. `app/meta.ts`: share-card metadata and the structured data. `app/sitemap.ts`, `app/robots.ts`.
 - `app/audio-word.tsx`, `app/download.tsx`: the only client-side code (tap to hear; the iPhone message, share button and the phone-only download bar).
+- `vercel.json`: the security headers, including the Content-Security-Policy.
+
+## Scripts
+
+- `scripts/make-audio.mjs`: records the words (above).
 - `scripts/make-screens.mjs`: copies real app screens from `../odu` into `public/screens/` as WebP.
-- `scripts/shoot.mjs`: screenshots for milestone reviews. `scripts/serve-out.mjs`: serves `out/` the way Vercel does.
-- `vercel.json`: the security headers.
+- `scripts/make-og.mjs`: draws `public/og.png` (the share image) and the icons, from the app's own icon and fonts.
+- `scripts/shoot.mjs`: screenshots for milestone reviews; it also reports console errors and CSP refusals.
+- `scripts/first-load.mjs`: adds up what a first visit downloads.
+- `scripts/serve-out.mjs`: serves `out/` the way Vercel does.
+
+## Security notes
+
+- The Content-Security-Policy allows this site's own files and nothing else: no third-party scripts, fonts, images or connections. `script-src` includes `'unsafe-inline'` because Next's static export starts from inline scripts whose content changes with every build, so they cannot be pinned by hash in a committed `vercel.json`. `eval` is not allowed.
+- There are no secrets in this repo or in the built site. The only key the project ever uses is `SPITCH_API_KEY`, read from `.env.local` by `make-audio.mjs` on your machine and never printed.
 
 ## Deploying
 
-Peejay's call, always. `main` is what is live; work happens on a branch and goes to a Vercel preview first.
+Peejay's call, always. `main` is what is live; work happens on a branch and goes to a Vercel preview first (`vercel deploy`, never `--prod` without his say). The steps and the checks to make afterwards are in `docs/PRODUCTION-CHECKLIST.md`.
