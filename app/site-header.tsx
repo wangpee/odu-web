@@ -18,10 +18,10 @@ export function SiteHeader() {
           </span>
         </Link>
         <nav aria-label="Main" className="flex items-center gap-6 text-sm sm:gap-8">
-          <a href="#inside" className="nav-link hidden sm:inline">
+          <a href="#inside" className="nav-link hidden sm:inline-flex">
             What is inside
           </a>
-          <a href="#pro" className="nav-link hidden sm:inline">
+          <a href="#pro" className="nav-link hidden sm:inline-flex">
             Free and Pro
           </a>
           <a href="#questions" className="nav-link">
