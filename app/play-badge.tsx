@@ -3,20 +3,24 @@ import { PLAY_URL } from './site';
 // Google's own badge artwork (en_badge_web_generic.png from play.google.com),
 // unaltered. The file carries Google's required clear space as transparent
 // padding: 41px on every side of a 646x250 image, a quarter of the badge height.
-// The negative margin lines the visible badge up with the text column while
-// that clear space stays reserved around it.
 const WIDTH = 646;
 const HEIGHT = 250;
 const PADDING = 41;
 
-export function PlayBadge({ height = 80 }: { height?: number }) {
+/**
+ * `height` is the height of the whole image, clear space included; the visible
+ * badge is about two thirds of it. By default a negative margin lines the
+ * visible badge up with the text column while the clear space stays reserved
+ * around it. `flush` drops that, for use inside a bar that centres the badge.
+ */
+export function PlayBadge({ height = 80, flush = false }: { height?: number; flush?: boolean }) {
   const scale = height / HEIGHT;
   const inset = -Math.round(PADDING * scale);
   return (
     <a
       href={PLAY_URL}
       className="play-badge"
-      style={{ marginLeft: inset, marginTop: inset, marginBottom: inset }}
+      style={flush ? { marginBlock: inset, marginRight: inset } : { marginLeft: inset, marginBlock: inset }}
     >
       {/* Static export: no image optimiser, and the PNG is already under 5 KB. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
