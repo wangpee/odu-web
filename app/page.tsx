@@ -1,4 +1,5 @@
-import { PlayBadge } from './play-badge';
+import { DownloadAction, HideOnIos, StickyDownload } from './download';
+import { Closing, EverydayWords, Faq, FreeAndPro, Habit, Inside } from './sections';
 import { PLAY_URL } from './site';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
@@ -8,9 +9,9 @@ import { APP_NAME, LANGUAGE } from './yoruba';
 export default function Home() {
   return (
     <>
-      <div className="hero-ground">
-        <SiteHeader />
-        <main>
+      <SiteHeader />
+      <main>
+        <div id="top" className="hero-ground pt-20">
           {/*
             Four blocks: the claim, the explanation, the proof (the tone card)
             and the download. On a phone the explanation drops to the end so the
@@ -36,19 +37,31 @@ export default function Home() {
             </div>
 
             <div className="col-span-12 lg:col-span-6 lg:row-start-3 lg:mt-10">
-              <PlayBadge />
+              <DownloadAction />
               <p className="mt-5 text-base text-alabaster lg:mt-6">
-                Free to start. <span className="text-gold">{APP_NAME} Pro</span> unlocks the full course.{' '}
+                Free to start. <span className="text-gold">{APP_NAME} Pro</span> opens the full course.{' '}
                 <a href={PLAY_URL} className="text-link">
                   See the Play Store listing
                 </a>
               </p>
-              <p className="mt-2 text-sm text-muted">Android only for now. {APP_NAME} is not on iPhone yet.</p>
+              <HideOnIos>
+                <p className="mt-2 text-sm text-muted">Android only for now. {APP_NAME} is not on iPhone yet.</p>
+              </HideOnIos>
             </div>
           </section>
-        </main>
-      </div>
+        </div>
+
+        <EverydayWords />
+        <Inside />
+        <Habit />
+        <FreeAndPro />
+        <Faq />
+        <Closing />
+      </main>
       <SiteFooter />
+      {/* Room for the phone-only download bar, so it never sits on the footer links. */}
+      <div className="h-20 bg-ink lg:hidden" aria-hidden="true" />
+      <StickyDownload heroId="top" closingId="get" />
     </>
   );
 }

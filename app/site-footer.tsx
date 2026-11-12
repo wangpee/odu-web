@@ -20,12 +20,12 @@ export function SiteFooter() {
         <nav aria-label="Footer" className="col-span-12 lg:col-span-5 lg:col-start-8">
           <ul className="flex flex-col gap-3 text-base sm:flex-row sm:gap-8">
             <li>
-              <Link href="/privacy" className="nav-link">
+              <Link href="/privacy" prefetch={false} className="nav-link">
                 Privacy Policy
               </Link>
             </li>
             <li>
-              <Link href="/delete-account" className="nav-link">
+              <Link href="/delete-account" prefetch={false} className="nav-link">
                 Delete account
               </Link>
             </li>

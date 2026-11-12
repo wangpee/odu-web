@@ -21,6 +21,10 @@
   --color-paper-muted: #6A604F;
   --color-paper-line: #DDD1BA;
   --color-gold-ink: #7A5C1C;
+  /* The app's dangerDeep: 4.7:1 on paper. */
+  --color-danger-ink: #B14651;
+  /* Phone bezel: a step darker than ink, so a frame shows on the ink ground. */
+  --color-bezel: #05070F;
 
   --font-display: var(--font-literata), Georgia, 'Times New Roman', serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -69,9 +73,19 @@
     outline-offset: 3px;
     border-radius: var(--radius-control);
   }
+  /* Gold-bright vanishes on paper; the darker gold reads there. */
+  .paper-ground :focus-visible,
+  .tone-card :focus-visible {
+    outline-color: var(--color-gold-ink);
+  }
   ::selection {
     background: var(--color-gold);
     color: var(--color-ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -214,6 +228,371 @@
     .tone-word {
       font-size: var(--text-6xl);
       line-height: 1.2;
+    }
+  }
+
+  /* ---- Sections below the hero ---- */
+  .section-pad {
+    padding-block: 5rem;
+  }
+  @media (min-width: 1024px) {
+    .section-pad {
+      padding-block: 8rem;
+    }
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.9375rem, 1.2rem + 2.6vw, 3.0625rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  /* Paper is where Yorùbá words are set, the way a dictionary page would. */
+  .paper-ground {
+    background: var(--color-paper);
+    color: var(--color-paper-ink);
+  }
+  .raised-ground {
+    background: var(--color-ink-raised);
+    border-block: 1px solid var(--color-line);
+  }
+  /* Closing: a full width of the cloth, the pattern thinning out under the text. */
+  .cloth-ground {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--color-indigo);
+    border-top: 1px solid var(--color-dye);
+  }
+  .cloth-ground::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('/patterns/adire-indigo.svg') 0 0 / 96px 96px;
+    opacity: 0.45;
+    /* On a phone the cloth shows below the text; on a desktop, beside it. */
+    mask-image: linear-gradient(to bottom, transparent 0%, transparent 62%, #000 100%);
+  }
+  @media (min-width: 1024px) {
+    .cloth-ground::before {
+      mask-image: linear-gradient(to right, transparent 0%, transparent 30%, #000 85%);
+    }
+  }
+  .closing-word {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(3.0625rem, 1.6rem + 6vw, 4.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-alabaster);
+  }
+  .entry-word {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-4xl);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--color-paper-ink);
+  }
+  .paper-link {
+    color: var(--color-paper-ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold-ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: color 150ms ease-out;
+  }
+  .paper-link:hover {
+    color: var(--color-gold-ink);
+  }
+
+  /* ---- A word you can hear (audio-word.tsx) ---- */
+  .audio-word {
+    position: relative;
+  }
+  .audio-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-paper-line);
+    border-radius: 9999px;
+    color: var(--color-gold-ink);
+    cursor: pointer;
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+  /* The one button answers a tap anywhere on its row. */
+  .audio-button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .audio-word:hover .audio-button {
+    border-color: var(--color-gold-ink);
+  }
+  .audio-word[data-state='loading'] .audio-button,
+  .audio-word[data-state='playing'] .audio-button {
+    border-color: var(--color-gold-ink);
+    background: var(--color-gold-ink);
+    color: var(--color-paper);
+  }
+  .audio-word[data-state='failed'] .audio-button {
+    border-color: var(--color-danger-ink);
+    color: var(--color-danger-ink);
+  }
+  .audio-error {
+    margin-top: 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-danger-ink);
+  }
+  .audio-error:empty {
+    display: none;
+  }
+  .audio-spinner {
+    animation: audio-spin 800ms linear infinite;
+  }
+  .audio-bars path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: audio-bar 500ms ease-in-out infinite alternate;
+  }
+  .audio-bars path:nth-child(2) {
+    animation-delay: -250ms;
+  }
+  .audio-bars path:nth-child(3) {
+    animation-delay: -125ms;
+  }
+  /* While a tone word plays, its two pitch dashes light in turn, one per syllable. */
+  .audio-word[data-state='playing'] .contour-dash {
+    animation: syllable 1100ms ease-out infinite;
+  }
+  .audio-word[data-state='playing'] .contour-dash-second {
+    animation-delay: -550ms;
+  }
+
+  /* ---- Drawn phone (phone.tsx) ---- */
+  .phone {
+    position: relative;
+    padding: 6px;
+    border: 1px solid var(--color-dye);
+    border-radius: var(--radius-frame);
+    background: var(--color-bezel);
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border: 1px solid var(--color-dye);
+    border-radius: 50%;
+    background: var(--color-bezel);
+  }
+  .phone img {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* The frame radius less the bezel, so the two curves stay concentric. */
+    border-radius: calc(var(--radius-frame) - 6px);
+  }
+
+  /* ---- What is inside: a sideways strip on a phone, five staggered columns on a desktop ---- */
+  .parts {
+    display: flex;
+    gap: 1.25rem;
+    margin: 3rem -1.25rem 0;
+    padding: 0 1.25rem 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-dye) transparent;
+  }
+  .part {
+    flex: none;
+    width: 13.5rem;
+    scroll-snap-align: start;
+  }
+  @media (min-width: 640px) {
+    .parts {
+      gap: 1.5rem;
+      margin-inline: -2rem;
+      padding-inline: 2rem;
+      scroll-padding-inline: 2rem;
+    }
+    .part {
+      width: 15rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .parts {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      margin: 4rem 0 0;
+      padding: 0 0 3rem;
+      overflow: visible;
+    }
+    .part {
+      width: auto;
+    }
+    .part:nth-child(even) {
+      transform: translateY(3rem);
+    }
+  }
+
+  /* ---- A daily habit: three plain facts, ruled like a ledger ---- */
+  .facts > div {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .facts dt {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-xl);
+    line-height: 1.3;
+    color: var(--color-alabaster);
+  }
+  .facts dd {
+    color: var(--color-muted);
+  }
+  @media (min-width: 640px) {
+    .facts > div {
+      grid-template-columns: 11rem 1fr;
+    }
+  }
+
+  /* ---- Free and Pro: two ruled lists ---- */
+  .plan li {
+    position: relative;
+    padding: 0.75rem 0 0.75rem 1.5rem;
+    border-top: 1px solid var(--color-paper-line);
+    line-height: 1.5;
+  }
+  .plan li::before {
+    content: '';
+    position: absolute;
+    top: 1.45rem;
+    left: 0;
+    width: 0.625rem;
+    height: 2px;
+    background: var(--color-gold-ink);
+  }
+
+  /* ---- Questions ---- */
+  .faq details {
+    border-top: 1px solid var(--color-line);
+  }
+  .faq details:last-child {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.25rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-xl);
+    line-height: 1.3;
+    color: var(--color-alabaster);
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  /* A plus that closes to a minus when the answer is open. */
+  .faq-mark {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+  .faq-mark::before,
+  .faq-mark::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--color-gold);
+    transition: transform 200ms ease-out;
+  }
+  .faq-mark::after {
+    transform: rotate(90deg);
+  }
+  .faq details[open] .faq-mark::after {
+    transform: rotate(0deg);
+  }
+  .faq details p {
+    max-width: 38rem;
+    padding-bottom: 1.5rem;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  /* ---- Download: the iPhone variant and the phone-only bar (download.tsx) ---- */
+  .ios-notice {
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--color-gold);
+  }
+  .share-button {
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-control);
+    background: var(--color-gold);
+    color: var(--color-ink);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease-out;
+  }
+  .share-button:hover {
+    background: var(--color-gold-bright);
+  }
+  .share-button-compact {
+    padding: 0.5rem 1rem;
+    font-size: var(--text-sm);
+  }
+  .sticky-download {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-dye);
+    background: var(--color-ink-raised);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition:
+      transform 200ms ease-out,
+      visibility 0s linear 200ms;
+  }
+  .sticky-download[data-shown='true'] {
+    transform: none;
+    visibility: visible;
+    transition: transform 200ms ease-out;
+  }
+  @media (min-width: 1024px) {
+    .sticky-download {
+      display: none;
     }
   }
 
@@ -382,5 +761,34 @@
   .contact-card a {
     font-weight: 700;
     font-size: 17px;
+  }
+}
+
+@keyframes audio-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes audio-bar {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+/* Lit for the first half of the loop, dimmed for the second. Ends lit, so with
+   motion reduced the dashes simply stay as drawn. */
+@keyframes syllable {
+  0%,
+  45% {
+    stroke-opacity: 1;
+  }
+  55%,
+  90% {
+    stroke-opacity: 0.28;
+  }
+  100% {
+    stroke-opacity: 1;
   }
 }
