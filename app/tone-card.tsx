@@ -1,9 +1,14 @@
+import { hasRecording } from './audio-files';
+import { AudioWord } from './audio-word';
 import { TONE_MARKS, TONE_WORDS, type Pitch } from './yoruba';
 
 // Where each pitch sits in the 88x44 contour drawing: high at the top.
 const LEVEL: Record<Pitch, number> = { high: 8, mid: 22, low: 36 };
 
-/** Two dashes, one per syllable, drawn at the height the voice sits. */
+/**
+ * Two dashes, one per syllable, drawn at the height the voice sits. While the
+ * word plays, CSS lights each dash in turn (see .contour-dash in globals.css).
+ */
 function Contour({ pitches }: { pitches: [Pitch, Pitch] }) {
   return (
     <svg width="88" height="44" viewBox="0 0 88 44" aria-hidden="true" className="shrink-0">
@@ -11,8 +16,8 @@ function Contour({ pitches }: { pitches: [Pitch, Pitch] }) {
         <path d="M0 8H88M0 22H88M0 36H88" />
       </g>
       <g stroke="var(--color-gold-ink)" strokeWidth="5" strokeLinecap="round">
-        <path d={`M10 ${LEVEL[pitches[0]]}H36`} />
-        <path d={`M52 ${LEVEL[pitches[1]]}H78`} />
+        <path className="contour-dash" d={`M10 ${LEVEL[pitches[0]]}H36`} />
+        <path className="contour-dash contour-dash-second" d={`M52 ${LEVEL[pitches[1]]}H78`} />
       </g>
     </svg>
   );
@@ -20,8 +25,8 @@ function Contour({ pitches }: { pitches: [Pitch, Pitch] }) {
 
 /**
  * The tone demo: one spelling, three words. Each row is a full-width block with
- * the word on the left and its pitch on the right, so milestone 2 can turn the
- * row into the tap target and draw the waveform where the contour sits.
+ * the word on the left and its pitch on the right. A row with a recording
+ * becomes one tap target; a row without one reads complete as it is.
  */
 export function ToneCard() {
   return (
@@ -37,22 +42,28 @@ export function ToneCard() {
 
         <ul>
           {TONE_WORDS.map((word) => (
-            <li
-              key={word.slug}
-              className="flex items-center justify-between gap-4 border-t border-paper-line px-5 py-3 sm:px-8 sm:py-5"
-            >
-              <div>
-                <p lang="yo" className="tone-word">
-                  {word.yo}
-                </p>
-                <p className="mt-1 text-base text-paper-muted sm:mt-2">{word.en}</p>
-              </div>
-              <div className="flex flex-col items-end gap-2">
-                <Contour pitches={word.pitches} />
-                <p className="text-xs font-medium uppercase tracking-[0.14em] text-gold-ink">
-                  {word.pitches.join(', ')}
-                </p>
-              </div>
+            <li key={word.slug} className="border-t border-paper-line">
+              <AudioWord
+                slug={word.slug}
+                label={word.yo}
+                hasAudio={hasRecording(word.slug)}
+                className="px-5 py-3 sm:px-8 sm:py-5"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p lang="yo" className="tone-word">
+                      {word.yo}
+                    </p>
+                    <p className="mt-1 text-base text-paper-muted sm:mt-2">{word.en}</p>
+                  </div>
+                  <div className="flex flex-col items-end gap-2">
+                    <Contour pitches={word.pitches} />
+                    <p className="text-xs font-medium uppercase tracking-[0.14em] text-gold-ink">
+                      {word.pitches.join(', ')}
+                    </p>
+                  </div>
+                </div>
+              </AudioWord>
             </li>
           ))}
         </ul>
