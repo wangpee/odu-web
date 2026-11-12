@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function Privacy() {
   return (
-    <div className="container narrow">
+    <div className="legal">
       <nav className="nav">
         <Link href="/" className="brandmark" style={{ textDecoration: 'none' }}>
           <Emblem size={30} />

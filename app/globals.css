@@ -1,124 +1,386 @@
+@import "tailwindcss";
+
+/*
+  Tokens come straight from the app (odu/src/theme.ts) so site and app are one
+  brand. The default Tailwind palette is switched off: a colour that is not
+  named here cannot be used by accident.
+*/
+@theme {
+  --color-*: initial;
+  --color-ink: #0B1020;
+  --color-ink-raised: #131B33;
+  --color-indigo: #1A2747;
+  --color-dye: #22335C;
+  --color-line: #202B49;
+  --color-alabaster: #F3EDE0;
+  --color-muted: #A4AABD;
+  --color-gold: #C9A24B;
+  --color-gold-bright: #E3C074;
+  --color-paper: #F2EBDD;
+  --color-paper-ink: #1C1912;
+  --color-paper-muted: #6A604F;
+  --color-paper-line: #DDD1BA;
+  --color-gold-ink: #7A5C1C;
+
+  --font-display: var(--font-literata), Georgia, 'Times New Roman', serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* 1.25 scale on a 16px base. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5625rem;
+  --text-3xl: 1.9375rem;
+  --text-4xl: 2.4375rem;
+  --text-5xl: 3.0625rem;
+  --text-6xl: 3.8125rem;
+  --text-7xl: 4.75rem;
+
+  /* One radius scale: controls, cards, phone frames and cloth panels. */
+  --radius-control: 6px;
+  --radius-card: 14px;
+  --radius-frame: 28px;
+}
+
 :root {
-  --ink: #0B0E18;
-  --ink-2: #10141F;
-  --panel: #161B2A;
-  --gold: #C9A24B;
-  --gold-bright: #E3C074;
-  --text: #F3F0E8;
-  --muted: #9BA1B3;
-  --faint: #5B6275;
-  --line: rgba(255, 255, 255, 0.08);
-  --ring: rgba(201, 162, 75, 0.4);
-  --gold-soft: rgba(201, 162, 75, 0.1);
+  /* Names the privacy and delete-account pages still use inline. */
+  --muted: var(--color-muted);
+  --text: var(--color-alabaster);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  background:
-    radial-gradient(1200px 700px at 50% -10%, #1a2136 0%, transparent 60%),
-    var(--ink);
-  color: var(--text);
-  font-family: var(--font-inter), system-ui, sans-serif;
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
+@layer base {
+  html {
+    background: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100vh;
+    background: var(--color-ink);
+    color: var(--color-alabaster);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-bright);
+    outline-offset: 3px;
+    border-radius: var(--radius-control);
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
-.serif { font-family: var(--font-fraunces), Georgia, serif; }
-a { color: var(--gold-bright); text-decoration: none; }
-a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
-.narrow { max-width: 720px; }
+/* Custom classes stay inside a layer: unlayered CSS would beat every utility. */
+@layer components {
+  /* The 1200px page column with its side gutter. */
+  .shell {
+    width: 100%;
+    max-width: calc(1200px + 2 * 1.25rem);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .shell {
+      max-width: calc(1200px + 2 * 2rem);
+      padding-inline: 2rem;
+    }
+  }
 
-/* ---- Nav ---- */
-.nav {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 22px 0;
-}
-.brandmark { display: flex; align-items: center; gap: 12px; }
-.brandmark .name { font-size: 26px; font-weight: 600; color: var(--gold); letter-spacing: .3px; }
-.nav-links { display: flex; gap: 26px; font-size: 15px; }
-.nav-links a { color: var(--muted); }
-.nav-links a:hover { color: var(--text); text-decoration: none; }
+  /* Indigo ground with the adire tile fading out down the page. */
+  .hero-ground {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .hero-ground::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('/patterns/adire-indigo.svg') 0 0 / 96px 96px;
+    opacity: 0.13;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 35%, transparent 92%);
+  }
 
-/* ---- Hero ---- */
-.hero { text-align: center; padding: 64px 0 32px; }
-.hero .emblem { margin: 0 auto 26px; width: 92px; height: 108px; }
-.hero h1 { font-size: clamp(52px, 10vw, 92px); font-weight: 600; color: var(--gold); letter-spacing: 1px; line-height: 1; }
-.hero .tag { font-size: clamp(20px, 4vw, 27px); color: var(--text); margin-top: 16px; font-weight: 500; text-wrap: balance; }
-.hero .sub { color: var(--muted); font-size: 18px; margin: 16px auto 0; max-width: 560px; text-wrap: balance; }
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.25rem, 1.2rem + 5.2vw, 4.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: var(--color-alabaster);
+    text-wrap: balance;
+  }
 
-.cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
-.btn {
-  display: inline-flex; align-items: center; gap: 10px;
-  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
-  color: #10131d; font-weight: 700; font-size: 16px;
-  padding: 14px 24px; border-radius: 14px; border: none;
-  box-shadow: 0 8px 30px rgba(201, 162, 75, 0.22);
-  transition: transform .15s ease;
-}
-.btn:hover { transform: translateY(-2px); text-decoration: none; }
-.btn.ghost {
-  background: transparent; color: var(--muted);
-  border: 1px solid var(--line); box-shadow: none;
-}
-.btn.ghost:hover { color: var(--text); }
-.btn.soon { cursor: default; opacity: .8; }
-.btn.soon:hover { transform: none; }
-.free-note { color: var(--faint); font-size: 14px; margin-top: 16px; }
+  .nav-link {
+    color: var(--color-muted);
+    border-radius: var(--radius-control);
+    transition: color 150ms ease-out;
+  }
+  .nav-link:hover {
+    color: var(--color-alabaster);
+  }
 
-/* ---- Features ---- */
-.features {
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
-  margin: 64px 0;
-}
-@media (min-width: 760px) { .features { grid-template-columns: repeat(4, 1fr); } }
-.card {
-  background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
-  padding: 22px 20px;
-}
-.card .ic {
-  width: 44px; height: 44px; border-radius: 12px; margin-bottom: 14px;
-  background: var(--gold-soft); border: 1px solid var(--ring);
-  display: flex; align-items: center; justify-content: center; font-size: 22px;
-}
-.card h3 { font-size: 17px; font-weight: 600; }
-.card p { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
+  .text-link {
+    color: var(--color-alabaster);
+    text-decoration: underline;
+    text-decoration-color: var(--color-gold);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms ease-out, color 150ms ease-out;
+  }
+  .text-link:hover {
+    color: var(--color-gold-bright);
+    text-decoration-color: var(--color-gold-bright);
+  }
 
-/* ---- Strip ---- */
-.strip {
-  background: var(--gold-soft); border: 1px solid var(--ring); border-radius: 20px;
-  padding: 34px; text-align: center; margin: 32px 0 72px;
-}
-.strip h2 { font-size: clamp(26px, 5vw, 34px); font-weight: 600; }
-.strip p { color: var(--muted); margin-top: 8px; }
+  .play-badge {
+    display: inline-block;
+    border-radius: 12px;
+    transition: opacity 150ms ease-out;
+  }
+  .play-badge:hover {
+    opacity: 0.88;
+  }
+  .play-badge:focus-visible {
+    outline-offset: -8px;
+  }
+  .play-badge img {
+    display: block;
+    height: auto;
+  }
 
-/* ---- Footer ---- */
-footer {
-  border-top: 1px solid var(--line); padding: 34px 0 56px;
-  color: var(--faint); font-size: 14px;
-}
-.foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; align-items: center; }
-.foot-links { display: flex; gap: 22px; }
-.foot-links a { color: var(--muted); }
+  /* The paper card lies on a length of adire cloth, offset up and to the right. */
+  .tone-stage {
+    position: relative;
+    padding: 1rem 0.75rem 0 0;
+  }
+  .tone-cloth {
+    position: absolute;
+    inset: 0 0 2rem 2.5rem;
+    border: 1px solid var(--color-dye);
+    border-radius: var(--radius-frame);
+    background: var(--color-indigo);
+    overflow: hidden;
+  }
+  .tone-cloth::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('/patterns/adire-indigo.svg') 0 0 / 96px 96px;
+    opacity: 0.5;
+  }
+  .tone-card {
+    position: relative;
+    border: 1px solid var(--color-paper-line);
+    border-radius: var(--radius-card);
+    background: var(--color-paper);
+    color: var(--color-paper-ink);
+  }
+  @media (min-width: 640px) {
+    .tone-stage {
+      padding: 3rem 2.5rem 0 0;
+    }
+    .tone-cloth {
+      inset: 0 0 4rem 5rem;
+    }
+  }
 
-/* ---- Legal doc ---- */
-.doc { padding: 20px 0 80px; }
-.doc h1 { font-size: clamp(34px, 7vw, 46px); font-weight: 600; color: var(--gold); }
-.doc .meta { color: var(--faint); font-size: 14px; margin: 12px 0 8px; display: flex; gap: 20px; flex-wrap: wrap; }
-.doc .lede { font-size: 20px; color: var(--text); margin: 24px 0; line-height: 1.55; }
-.doc h2 { font-size: 22px; font-weight: 600; margin: 40px 0 8px; color: var(--text); }
-.doc h2 .n { color: var(--gold); font-family: var(--font-inter), sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .1em; margin-right: 10px; }
-.doc p { color: var(--muted); margin: 12px 0; }
-.doc ul { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
-.doc li { position: relative; padding-left: 24px; color: var(--muted); }
-.doc li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
-.doc li b, .doc p b { color: var(--text); font-weight: 600; }
-.grid2 { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 16px 0; }
-@media (min-width: 560px) { .grid2 { grid-template-columns: 1fr 1fr; } }
-.grid2 .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.grid2 .box .h { color: var(--text); font-weight: 600; font-size: 15px; }
-.grid2 .box .d { color: var(--muted); font-size: 14px; margin-top: 3px; }
-.contact-card { background: var(--gold-soft); border: 1px solid var(--ring); border-radius: 14px; padding: 18px 20px; margin-top: 18px; }
-.contact-card a { font-weight: 700; font-size: 17px; }
+  /* Tall line box: a tone mark stacked on a dotted vowel needs the room. */
+  .tone-word {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-5xl);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--color-paper-ink);
+  }
+  @media (min-width: 640px) {
+    .tone-word {
+      font-size: var(--text-6xl);
+      line-height: 1.2;
+    }
+  }
+
+  /* ---- Privacy and delete-account pages (restyled properly in milestone 3) ---- */
+  .serif {
+    font-family: var(--font-display);
+  }
+  .legal {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .legal a {
+    color: var(--color-gold-bright);
+  }
+  .legal a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .legal .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 0;
+  }
+  .legal .brandmark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .legal .brandmark .name {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--color-alabaster);
+  }
+  .legal .nav-links {
+    display: flex;
+    gap: 26px;
+    font-size: 15px;
+  }
+  .legal .nav-links a {
+    color: var(--color-muted);
+  }
+  .legal .nav-links a:hover {
+    color: var(--color-alabaster);
+    text-decoration: none;
+  }
+  .legal footer {
+    border-top: 1px solid var(--color-line);
+    padding: 34px 0 56px;
+    color: var(--color-muted);
+    font-size: 14px;
+  }
+  .legal .foot-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+  }
+  .legal .foot-links {
+    display: flex;
+    gap: 22px;
+  }
+  .doc {
+    padding: 20px 0 80px;
+  }
+  .doc h1 {
+    font-size: clamp(34px, 7vw, 46px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-alabaster);
+  }
+  .doc .meta {
+    color: var(--color-muted);
+    font-size: 14px;
+    margin: 12px 0 8px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .doc .lede {
+    font-size: 20px;
+    color: var(--color-alabaster);
+    margin: 24px 0;
+    line-height: 1.55;
+  }
+  .doc h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 40px 0 8px;
+    color: var(--color-alabaster);
+  }
+  .doc h2 .n {
+    color: var(--color-gold);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-right: 10px;
+  }
+  .doc p {
+    color: var(--color-muted);
+    margin: 12px 0;
+  }
+  .doc ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .doc li {
+    position: relative;
+    padding-left: 24px;
+    color: var(--color-muted);
+  }
+  .doc li::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 11px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-gold);
+  }
+  .doc li b,
+  .doc p b {
+    color: var(--color-alabaster);
+    font-weight: 600;
+  }
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  @media (min-width: 560px) {
+    .grid2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .grid2 .box {
+    background: var(--color-ink-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: 14px 16px;
+  }
+  .grid2 .box .h {
+    color: var(--color-alabaster);
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .grid2 .box .d {
+    color: var(--color-muted);
+    font-size: 14px;
+    margin-top: 3px;
+  }
+  .contact-card {
+    background: var(--color-ink-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: 18px 20px;
+    margin-top: 18px;
+  }
+  .contact-card a {
+    font-weight: 700;
+    font-size: 17px;
+  }
+}

@@ -11,7 +11,7 @@ const EMAIL = 'peejay4mi@gmail.com';
 
 export default function DeleteAccount() {
   return (
-    <div className="container narrow">
+    <div className="legal">
       <nav className="nav">
         <Link href="/" className="brandmark" style={{ textDecoration: 'none' }}>
           <Emblem size={30} />
