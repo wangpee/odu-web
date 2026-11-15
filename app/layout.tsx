@@ -69,21 +69,24 @@ export const viewport: Viewport = {
   themeColor: '#0B1020',
 };
 
-// Remembers the language a visitor picks (any link with data-lang), and sends
-// a visitor who picked French, Spanish or Portuguese from / to their page. It
-// runs in <head>, before the English page paints. Search engines keep no
-// storage, so they always see / in English. Inline is allowed by the CSP
-// (script-src 'unsafe-inline'), and if storage is blocked nothing happens.
-const REMEMBER_LANGUAGE = `(function(){try{var k='odu-lang',s=localStorage.getItem(k);if(location.pathname==='/'&&/^(fr|es|pt)$/.test(s||'')){location.replace('/'+s+location.hash);return}document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[data-lang]');if(a)localStorage.setItem(k,a.getAttribute('data-lang'))})}catch(e){}})()`;
+// Runs in <head>, before anything paints:
+// 1. On /fr, /es and /pt, sets <html lang> to match. (The static HTML already
+//    marks the page body with its language; see home.tsx.)
+// 2. Remembers the language a visitor picks (any link with data-lang), and
+//    sends a visitor who picked French, Spanish or Portuguese from / to their
+//    page. Search engines keep no storage, so they always see / in English.
+// Inline is allowed by the CSP (script-src 'unsafe-inline'). If storage is
+// blocked, only step 2 is skipped.
+const LANGUAGE_SCRIPT = `(function(){var p=location.pathname.match(/^\\/(fr|es|pt)(\\/|\\.html)?$/);if(p)document.documentElement.lang=p[1];try{var k='odu-lang',s=localStorage.getItem(k);if(location.pathname==='/'&&/^(fr|es|pt)$/.test(s||'')){location.replace('/'+s+location.hash);return}document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[data-lang]');if(a)localStorage.setItem(k,a.getAttribute('data-lang'))})}catch(e){}})()`;
 
-// One root layout for every page, so it says lang="en"; scripts/set-html-lang.mjs
-// rewrites it to fr, es or pt in the exported /fr, /es and /pt files after the
-// build. suppressHydrationWarning: React would otherwise flag that attribute.
+// One root layout for every page, so the markup says lang="en".
+// suppressHydrationWarning: the script above may have changed that attribute
+// before React hydrates, and React would otherwise flag it.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${literata.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: REMEMBER_LANGUAGE }} />
+        <script dangerouslySetInnerHTML={{ __html: LANGUAGE_SCRIPT }} />
       </head>
       <body>{children}</body>
     </html>

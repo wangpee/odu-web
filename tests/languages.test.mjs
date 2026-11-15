@@ -21,14 +21,23 @@ function exported(route) {
 const HOMES = { en: "index", fr: "fr", es: "es", pt: "pt" };
 const PATHS = { en: "/", fr: "/fr", es: "/es", pt: "/pt" };
 
+// The one root layout writes <html lang="en"> everywhere, so each home page
+// wraps its body in an element with its own lang (served as-is by any host),
+// and the head script sets <html lang> from the path before the page paints.
 test("each home page carries its own lang; the policy pages stay English", (t) => {
   if (needBuild(t)) return;
   for (const [lang, route] of Object.entries(HOMES)) {
-    assert.match(exported(route), new RegExp(`<html lang="${lang}"`), `/${route} is not lang="${lang}"`);
+    // Next puts a hidden placeholder div first in <body>; the wrapper must come before the header.
+    const body = exported(route).split("<body")[1].split("<header")[0];
+    assert.ok(body.includes(`<div lang="${lang}" class="contents">`), `/${route}: body is not wrapped in lang="${lang}"`);
   }
   for (const route of ["privacy", "delete-account", "404"]) {
-    assert.match(exported(route), /<html lang="en"/, `${route} should be English`);
+    const html = exported(route);
+    assert.match(html, /<html lang="en"/, `${route} should be English`);
+    assert.doesNotMatch(html.split("<body")[1], /lang="(fr|es|pt)"[^>]*class="contents"/, `${route} has a translated wrapper`);
   }
+  // The head script that sets <html lang> on /fr, /es and /pt.
+  assert.match(exported("fr").split("</head>")[0], /document\.documentElement\.lang=p\[1\]/, "no lang script in the head");
 });
 
 test("each home page links all four languages and x-default with hreflang", (t) => {

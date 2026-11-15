@@ -10,10 +10,15 @@ import { ToneCard } from './tone-card';
 // JSON escape for "<", so the data can never close its own script tag.
 const LT = '\\u003c';
 
-/** The landing page, in whichever language `c` is written in. */
+/**
+ * The landing page, in whichever language `c` is written in. The wrapper
+ * carries the page's language in the static HTML (the one root layout says
+ * lang="en" on <html>; layout.tsx's head script corrects that too), and
+ * display: contents keeps it out of the layout.
+ */
 export function HomePage({ c }: { c: Copy }) {
   return (
-    <>
+    <div lang={c.lang} className="contents">
       {/* Data for search engines, not a script that runs. "<" is escaped so the text cannot close the tag. */}
       <script
         type="application/ld+json"
@@ -69,6 +74,6 @@ export function HomePage({ c }: { c: Copy }) {
       {/* Room for the phone-only download bar, so it never sits on the footer links. */}
       <div className="h-20 bg-ink lg:hidden" aria-hidden="true" />
       <StickyDownload heroId="top" closingId="get" words={c.client} />
-    </>
+    </div>
   );
 }
