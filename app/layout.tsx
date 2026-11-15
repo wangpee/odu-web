@@ -69,9 +69,22 @@ export const viewport: Viewport = {
   themeColor: '#0B1020',
 };
 
+// Remembers the language a visitor picks (any link with data-lang), and sends
+// a visitor who picked French, Spanish or Portuguese from / to their page. It
+// runs in <head>, before the English page paints. Search engines keep no
+// storage, so they always see / in English. Inline is allowed by the CSP
+// (script-src 'unsafe-inline'), and if storage is blocked nothing happens.
+const REMEMBER_LANGUAGE = `(function(){try{var k='odu-lang',s=localStorage.getItem(k);if(location.pathname==='/'&&/^(fr|es|pt)$/.test(s||'')){location.replace('/'+s+location.hash);return}document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[data-lang]');if(a)localStorage.setItem(k,a.getAttribute('data-lang'))})}catch(e){}})()`;
+
+// One root layout for every page, so it says lang="en"; scripts/set-html-lang.mjs
+// rewrites it to fr, es or pt in the exported /fr, /es and /pt files after the
+// build. suppressHydrationWarning: React would otherwise flag that attribute.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${literata.variable} ${inter.variable}`}>
+    <html lang="en" className={`${literata.variable} ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: REMEMBER_LANGUAGE }} />
+      </head>
       <body>{children}</body>
     </html>
   );

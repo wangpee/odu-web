@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { SORRY } from "../app/yoruba.ts";
 
 const root = join(import.meta.dirname, "..");
-const SITE = "https://odu.ax3media.net";
+const SITE = "https://www.odulearnyoruba.app";
 const built = existsSync(join(root, "out"));
 const needBuild = (t) => (built ? false : (t.skip("run `npm run build` first"), true));
 
@@ -23,6 +23,9 @@ function exported(route) {
 
 const PAGES = [
   ["index", "Odù: learn Yorùbá, tone by tone", `${SITE}`],
+  ["fr", "Odù : apprendre le yorùbá, ton par ton", `${SITE}/fr`],
+  ["es", "Odù: aprende yorùbá, tono a tono", `${SITE}/es`],
+  ["pt", "Odù: aprenda iorubá, tom por tom", `${SITE}/pt`],
   ["privacy", "Privacy Policy | Odù", `${SITE}/privacy`],
   ["delete-account", "Delete your account | Odù", `${SITE}/delete-account`],
 ];
@@ -92,7 +95,9 @@ test("sitemap and robots are in the export and agree with each other", (t) => {
   if (needBuild(t)) return;
   const sitemap = readFileSync(join(root, "out", "sitemap.xml"), "utf8");
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs, [`${SITE}/`, `${SITE}/privacy`, `${SITE}/delete-account`]);
+  assert.deepEqual(locs, [`${SITE}/`, `${SITE}/fr`, `${SITE}/es`, `${SITE}/pt`, `${SITE}/privacy`, `${SITE}/delete-account`]);
+  // Each home page lists all four languages as alternates.
+  assert.equal([...sitemap.matchAll(/hreflang="(en|fr|es|pt)"/g)].length, 16, "hreflang alternates in the sitemap");
   const robots = readFileSync(join(root, "out", "robots.txt"), "utf8");
   assert.match(robots, /^User-Agent: \*\s+Allow: \//m);
   assert.ok(robots.includes(`Sitemap: ${SITE}/sitemap.xml`));

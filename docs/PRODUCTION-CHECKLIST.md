@@ -20,18 +20,19 @@ vercel deploy --prod
 
 **B. Promote the preview.** In the Vercel dashboard, open the `odu-web` project, find the preview deployment, and choose Promote to Production. If you do this, still merge `redesign` into `main` afterwards so the next deploy does not put the old site back.
 
-The domain `odu.ax3media.net` already points at this project. No DNS change is needed.
+The domain is `www.odulearnyoruba.app` (bought in Vercel on 15 Nov 2026; Vercel runs its DNS). `odulearnyoruba.app` and `odu.ax3media.net` both redirect to it with a 308, keeping the path, so the old links in the Play Console and in the app still work.
 
 ## Check these straight after
 
-- [ ] `https://odu.ax3media.net/privacy` opens. This is the privacy URL in the Play Console; it must never break.
-- [ ] `https://odu.ax3media.net/delete-account` opens. The Play Console data-deletion link points here.
+- [ ] `https://www.odulearnyoruba.app/privacy` opens, and `https://odu.ax3media.net/privacy` redirects to it. The old one is the privacy URL in the Play Console; it must never break.
+- [ ] `https://www.odulearnyoruba.app/delete-account` opens, and the old address redirects to it. The Play Console data-deletion link points here.
 - [ ] The Google Play badge on the home page opens the Odù listing.
 - [ ] Send the home page link to yourself on WhatsApp. The preview card should show the dark image with "In Yorùbá, the tone is the word." and the three tone words. WhatsApp caches cards, so a link it has seen before may show the old one for a while.
 - [ ] A made-up address such as `/abc` shows the "Pẹ̀lẹ́." page, not a blank Vercel error.
-- [ ] `https://odu.ax3media.net/sitemap.xml` and `/robots.txt` open.
+- [ ] `https://www.odulearnyoruba.app/sitemap.xml` and `/robots.txt` open.
+- [ ] `/fr`, `/es` and `/pt` open in their language, and the header menu moves between all four.
 - [ ] On an iPhone, the home page says Odù is on Android only and offers a Share button instead of the Play badge.
-- [ ] In Google Search Console, submit `https://odu.ax3media.net/sitemap.xml` (use the full URL).
+- [ ] In Google Search Console, add `odulearnyoruba.app` as a Domain property and submit `https://www.odulearnyoruba.app/sitemap.xml` (use the full URL).
 
 ## The word recordings
 

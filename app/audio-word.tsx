@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ClientCopy } from './copy/types';
 
 type State = 'idle' | 'loading' | 'playing' | 'failed';
 
@@ -54,6 +55,7 @@ export function AudioWord({
   slug,
   label,
   hasAudio,
+  words,
   className = '',
   children,
 }: {
@@ -61,6 +63,8 @@ export function AudioWord({
   /** The word as written, for the button's accessible name. */
   label: string;
   hasAudio: boolean;
+  /** "Hear", "Stop" and the failure line, in the page's language. */
+  words: Pick<ClientCopy, 'hear' | 'stop' | 'playFailed'>;
   className?: string;
   children: ReactNode;
 }) {
@@ -124,14 +128,14 @@ export function AudioWord({
           type="button"
           className="audio-button"
           onClick={toggle}
-          aria-label={playing ? `Stop ${label}` : `Hear ${label}`}
+          aria-label={`${playing ? words.stop : words.hear} ${label}`}
           aria-busy={state === 'loading'}
         >
           <Icon state={state} />
         </button>
       </div>
       <p className="audio-error" role="status">
-        {state === 'failed' ? 'Couldn’t play. Check your connection.' : ''}
+        {state === 'failed' ? words.playFailed : ''}
       </p>
     </div>
   );

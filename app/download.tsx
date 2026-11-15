@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import type { ClientCopy } from './copy/types';
 import { Emblem } from './emblem';
 import { PlayBadge } from './play-badge';
 import { SITE_URL } from './site';
-import { APP_NAME, LANGUAGE } from './yoruba';
+import { APP_NAME } from './yoruba';
 
 // iPadOS reports itself as a Mac, so a touch-screen "Mac" counts as well.
 function detectIos(): boolean {
@@ -25,16 +26,18 @@ export function useIsIos(): boolean {
 
 type Shared = 'idle' | 'copied' | 'manual';
 
+/** The page the visitor is on, so a shared link opens in the same language. */
+function pageUrl(): string {
+  return `${SITE_URL}${window.location.pathname === '/' ? '' : window.location.pathname}`;
+}
+
 /** Opens the share sheet; where there is none, copies the link instead. */
-export function ShareButton({ compact = false }: { compact?: boolean }) {
+export function ShareButton({ words, compact = false }: { words: ClientCopy; compact?: boolean }) {
   const [shared, setShared] = useState<Shared>('idle');
 
   async function share() {
-    const data = {
-      title: `${APP_NAME}: learn ${LANGUAGE}`,
-      text: `${APP_NAME}, a ${LANGUAGE} course for Android.`,
-      url: SITE_URL,
-    };
+    const url = pageUrl();
+    const data = { title: words.shareTitle, text: words.shareText, url };
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share(data);
@@ -44,7 +47,7 @@ export function ShareButton({ compact = false }: { compact?: boolean }) {
       return;
     }
     try {
-      await navigator.clipboard.writeText(SITE_URL);
+      await navigator.clipboard.writeText(url);
       setShared('copied');
     } catch {
       setShared('manual');
@@ -54,10 +57,14 @@ export function ShareButton({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-2">
       <button type="button" onClick={share} className={compact ? 'share-button share-button-compact' : 'share-button'}>
-        {compact ? 'Share' : 'Share the link'}
+        {compact ? words.share : words.shareLink}
       </button>
       <span role="status" className="text-sm text-muted empty:hidden">
-        {shared === 'copied' ? 'Link copied.' : shared === 'manual' ? `Copy this: ${SITE_URL.replace('https://', '')}` : ''}
+        {shared === 'copied'
+          ? words.copied
+          : shared === 'manual'
+            ? `${words.copyThis} ${pageUrl().replace('https://', '')}`
+            : ''}
       </span>
     </span>
   );
@@ -68,17 +75,17 @@ export function ShareButton({ compact = false }: { compact?: boolean }) {
  * where there is nothing to download: there the visitor gets a plain statement
  * and a way to send the page to an Android phone.
  */
-export function DownloadAction() {
+export function DownloadAction({ words }: { words: ClientCopy }) {
   const ios = useIsIos();
-  if (!ios) return <PlayBadge />;
+  if (!ios) return <PlayBadge alt={words.playAlt} />;
   return (
     <div className="ios-notice">
       <p className="text-balance font-display text-xl font-semibold leading-tight text-alabaster sm:text-2xl">
-        {APP_NAME} is on Android only for now.
+        {words.iosTitle}
       </p>
-      <p className="mt-2 text-base text-muted">Send this page to an Android phone in the family.</p>
+      <p className="mt-2 text-base text-muted">{words.iosBody}</p>
       <div className="mt-5">
-        <ShareButton />
+        <ShareButton words={words} />
       </div>
     </div>
   );
@@ -93,7 +100,15 @@ export function HideOnIos({ children }: { children: ReactNode }) {
  * Phone-only bar that slides up once the hero has scrolled away and steps aside
  * again when the closing section, which has its own badge, is on screen.
  */
-export function StickyDownload({ heroId, closingId }: { heroId: string; closingId: string }) {
+export function StickyDownload({
+  heroId,
+  closingId,
+  words,
+}: {
+  heroId: string;
+  closingId: string;
+  words: ClientCopy;
+}) {
   const ios = useIsIos();
   const [pastHero, setPastHero] = useState(false);
   const [atClosing, setAtClosing] = useState(false);
@@ -115,17 +130,17 @@ export function StickyDownload({ heroId, closingId }: { heroId: string; closingI
 
   const shown = pastHero && !atClosing;
   return (
-    <div className="sticky-download" data-shown={shown} inert={!shown} aria-label={`Get ${APP_NAME}`} role="region">
+    <div className="sticky-download" data-shown={shown} inert={!shown} aria-label={words.getApp} role="region">
       <div className="flex min-w-0 items-center gap-3">
         <Emblem size={20} />
         <p className="min-w-0 text-sm leading-tight text-alabaster">
           <span lang="yo" className="font-display text-base font-semibold">
             {APP_NAME}
           </span>
-          <span className="block text-muted">{ios ? 'Android only for now' : 'Free to start'}</span>
+          <span className="block text-muted">{ios ? words.androidOnlyShort : words.freeToStart}</span>
         </p>
       </div>
-      {ios ? <ShareButton compact /> : <PlayBadge height={64} flush />}
+      {ios ? <ShareButton words={words} compact /> : <PlayBadge alt={words.playAlt} height={64} flush />}
     </div>
   );
 }

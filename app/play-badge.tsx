@@ -13,7 +13,16 @@ const PADDING = 41;
  * visible badge up with the text column while the clear space stays reserved
  * around it. `flush` drops that, for use inside a bar that centres the badge.
  */
-export function PlayBadge({ height = 80, flush = false }: { height?: number; flush?: boolean }) {
+export function PlayBadge({
+  alt = 'Get it on Google Play',
+  height = 80,
+  flush = false,
+}: {
+  /** The badge artwork is Google's English one; the alt text follows the page. */
+  alt?: string;
+  height?: number;
+  flush?: boolean;
+}) {
   const scale = height / HEIGHT;
   const inset = -Math.round(PADDING * scale);
   return (
@@ -26,7 +35,7 @@ export function PlayBadge({ height = 80, flush = false }: { height?: number; flu
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/brand/google-play-badge.png"
-        alt="Get it on Google Play"
+        alt={alt}
         width={Math.round(WIDTH * scale)}
         height={height}
       />

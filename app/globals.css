@@ -149,6 +149,89 @@
     color: var(--color-alabaster);
   }
 
+  /* The language menu in the header: a <details> that drops a small list. */
+  .lang-menu {
+    position: relative;
+  }
+  .lang-menu > summary {
+    gap: 0.375rem;
+    cursor: pointer;
+    list-style: none;
+    letter-spacing: 0.08em;
+  }
+  .lang-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  .lang-menu[open] > summary {
+    color: var(--color-alabaster);
+  }
+  .lang-menu-list {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.25rem);
+    min-width: 11rem;
+    padding: 0.375rem;
+    background: var(--color-ink-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: 0 16px 40px rgb(5 7 15 / 0.5);
+  }
+  .lang-menu-list a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-control);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    color: var(--color-alabaster);
+  }
+  .lang-menu-list a:hover {
+    background: var(--color-indigo);
+  }
+  /* The language in use turns to paper, as the chosen row does in the app. */
+  .lang-menu-list a[aria-current='page'] {
+    background: var(--color-paper);
+    color: var(--color-paper-ink);
+  }
+
+  /* The four teaching languages, each written in itself. */
+  .lang-lines li + li {
+    margin-top: 0.5rem;
+  }
+  .lang-lines a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    transition: background-color 150ms ease-out;
+  }
+  .lang-lines a:hover {
+    background: var(--color-indigo);
+  }
+  .lang-native {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    color: var(--color-alabaster);
+  }
+  .lang-line {
+    font-size: var(--text-base);
+    color: var(--color-muted);
+  }
+  .lang-lines a[aria-current='page'] {
+    background: var(--color-paper);
+    border-color: var(--color-paper);
+  }
+  .lang-lines a[aria-current='page'] .lang-native {
+    color: var(--color-paper-ink);
+  }
+  .lang-lines a[aria-current='page'] .lang-line {
+    color: var(--color-paper-muted);
+  }
+
   .text-link {
     /* Padding, not height: the tap area grows to 28px without moving the line. */
     padding-block: 0.25rem;

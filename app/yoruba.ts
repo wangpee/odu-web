@@ -76,7 +76,8 @@ export const SORRY = 'Pẹ̀lẹ́';
 /** Where in the odu repo each string comes from (path relative to that repo). */
 export const YORUBA_SOURCES: Record<string, string> = {
   [APP_NAME]: 'src/screens/IntroScreen.tsx',
-  [LANGUAGE]: 'src/screens/IntroScreen.tsx',
+  // Since the app went multilingual (1.1.7) its English text lives in one file.
+  [LANGUAGE]: 'src/i18n/ui/en.ts',
   [TONE_MARKS]: 'src/screens/LessonsScreen.tsx',
   [TONE_WORDS[0].yo]: 'src/data/tones.ts',
   [TONE_WORDS[1].yo]: 'src/data/tones.ts',
@@ -92,7 +93,7 @@ export const YORUBA_SOURCES: Record<string, string> = {
   [WORD_SEARCH]: 'src/screens/GamesScreen.tsx',
   [CROSSWORD]: 'src/screens/GamesScreen.tsx',
   [PAIRS]: 'src/screens/GamesScreen.tsx',
-  [PROVERB]: 'src/screens/PaywallScreen.tsx',
+  [PROVERB]: 'src/i18n/ui/en.ts',
   [WELCOME]: 'src/data/vocabulary.ts',
   [SORRY]: 'src/data/vocabulary.ts',
 };

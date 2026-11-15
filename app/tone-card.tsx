@@ -1,5 +1,6 @@
 import { hasRecording } from './audio-files';
 import { AudioWord } from './audio-word';
+import type { Copy } from './copy';
 import { TONE_MARKS, TONE_WORDS, type Pitch } from './yoruba';
 
 // Where each pitch sits in the 88x44 contour drawing: high at the top.
@@ -28,7 +29,7 @@ function Contour({ pitches }: { pitches: [Pitch, Pitch] }) {
  * the word on the left and its pitch on the right. A row with a recording
  * becomes one tap target; a row without one reads complete as it is.
  */
-export function ToneCard() {
+export function ToneCard({ c }: { c: Copy }) {
   return (
     <div className="tone-stage">
       <div className="tone-cloth" aria-hidden="true" />
@@ -37,16 +38,17 @@ export function ToneCard() {
           <h2 id="tone-card-title" lang="yo" className="font-display text-xl font-semibold text-paper-ink">
             {TONE_MARKS}
           </h2>
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-paper-muted">Tone marks</p>
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-paper-muted">{c.toneCard.label}</p>
         </header>
 
         <ul>
-          {TONE_WORDS.map((word) => (
+          {TONE_WORDS.map((word, i) => (
             <li key={word.slug} className="border-t border-paper-line">
               <AudioWord
                 slug={word.slug}
                 label={word.yo}
                 hasAudio={hasRecording(word.slug)}
+                words={c.client}
                 className="px-5 py-3 sm:px-8 sm:py-5"
               >
                 <div className="flex items-center justify-between gap-4">
@@ -54,12 +56,12 @@ export function ToneCard() {
                     <p lang="yo" className="tone-word">
                       {word.yo}
                     </p>
-                    <p className="mt-1 text-base text-paper-muted sm:mt-2">{word.en}</p>
+                    <p className="mt-1 text-base text-paper-muted sm:mt-2">{c.toneCard.meanings[i]}</p>
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <Contour pitches={word.pitches} />
                     <p className="text-xs font-medium uppercase tracking-[0.14em] text-gold-ink">
-                      {word.pitches.join(', ')}
+                      {word.pitches.map((p) => c.toneCard.pitch[p]).join(', ')}
                     </p>
                   </div>
                 </div>
@@ -69,7 +71,7 @@ export function ToneCard() {
         </ul>
 
         <p className="border-t border-paper-line px-5 py-4 text-balance font-display text-lg leading-snug text-paper-ink sm:px-8 sm:py-6">
-          Same letters, three words. The tone marks decide.
+          {c.toneCard.footer}
         </p>
       </section>
     </div>

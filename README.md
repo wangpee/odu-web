@@ -1,8 +1,10 @@
 # Odù website
 
-The marketing site for Odù, the Learn Yorùbá app (odu.ax3media.net). Next.js 16, exported as plain static HTML: no server, no database, no forms.
+The marketing site for Odù, the Learn Yorùbá app, at www.odulearnyoruba.app (the old address, odu.ax3media.net, redirects there with the path kept). Next.js 16, exported as plain static HTML: no server, no database, no forms.
 
-Pages: `/` (the landing page), `/privacy`, `/delete-account`, a designed 404, plus `sitemap.xml` and `robots.txt`. The Play Console links to `/privacy` and `/delete-account`; those two URLs must never change.
+Pages: `/` (the landing page in English), `/fr`, `/es` and `/pt` (the same page in French, Spanish and Portuguese, the languages the app teaches from), `/privacy`, `/delete-account`, a designed 404, plus `sitemap.xml` and `robots.txt`. The Play Console links to `/privacy` and `/delete-account`; those two URLs must never change, and they stay in English.
+
+Every word of the landing page is in `app/copy/` (`en.tsx`, `fr.tsx`, `es.tsx`, `pt.tsx`, one shape in `types.ts`), using the app's own wording for its screens and units. A header menu switches language; the choice is remembered in the browser, so a visitor who picked French and comes back to `/` lands on `/fr`. After `next build`, `scripts/set-html-lang.mjs` sets `<html lang>` on the three translated pages (part of `npm run build`). `tests/languages.test.mjs` checks the four pages have the same sections and no English left in the translations.
 
 ## Run it
 
