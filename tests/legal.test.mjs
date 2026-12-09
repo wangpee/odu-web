@@ -1,7 +1,10 @@
 // The privacy policy and the delete-account page are legal text the Play Store
 // links to. The rebuild restyled them and swapped em dashes for other
 // punctuation; it must not have changed a single word. This compares the words
-// of each page, in order, with the last version before the rebuild (commit 5265f3a, live until 12 Nov 2026).
+// of each page, in order, with its last approved version: the delete-account page
+// with the version before the rebuild (commit 5265f3a, live until 12 Nov 2026), the
+// privacy policy with the support-and-push update Peejay approved on 9 Dec 2026
+// (commit 2f7fc5a). A deliberate wording change moves the baseline to its own commit.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,11 +12,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 const root = join(import.meta.dirname, "..");
-const PAGES = ["app/privacy/page.tsx", "app/delete-account/page.tsx"];
+const BASELINE = {
+  "app/privacy/page.tsx": { commit: "2f7fc5a", open: "<LegalShell>", close: "</LegalShell>" },
+  "app/delete-account/page.tsx": { commit: "5265f3a", open: '<article className="doc">', close: "</article>" },
+};
+const PAGES = Object.keys(BASELINE);
 
 function beforeRebuild(path) {
   try {
-    return execFileSync("git", ["show", `5265f3a:${path}`], { cwd: root, encoding: "utf8", maxBuffer: 8 << 20 });
+    return execFileSync("git", ["show", `${BASELINE[path].commit}:${path}`], { cwd: root, encoding: "utf8", maxBuffer: 8 << 20 });
   } catch {
     return null;
   }
@@ -39,11 +46,12 @@ function words(source, open, close) {
 }
 
 for (const path of PAGES) {
-  test(`${path}: same words, same order, as before the rebuild`, (t) => {
+  test(`${path}: same words, same order, as the approved version`, (t) => {
+    const { commit, open, close } = BASELINE[path];
     const before = beforeRebuild(path);
-    if (before === null) return t.skip("commit 5265f3a is not in this checkout");
+    if (before === null) return t.skip(`commit ${commit} is not in this checkout`);
     const after = readFileSync(join(root, path), "utf8");
-    const was = words(before, '<article className="doc">', "</article>");
+    const was = words(before, open, close);
     const is = words(after, "<LegalShell>", "</LegalShell>");
     assert.ok(was.length > 100, "the page before the rebuild looks empty");
     assert.deepEqual(is, was);
@@ -52,7 +60,7 @@ for (const path of PAGES) {
   test(`${path}: no em dash, and the effective date is untouched`, () => {
     const source = readFileSync(join(root, path), "utf8");
     assert.doesNotMatch(source, /—/);
-    if (path.includes("privacy")) assert.ok(source.includes("</b> 10 July 2026</span>"), "the effective date changed");
+    if (path.includes("privacy")) assert.ok(source.includes("</b> 9 December 2026</span>"), "the effective date changed");
   });
 }
 
