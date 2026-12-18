@@ -167,19 +167,20 @@ export const fr: Copy = {
         <Yo>{STORIES}</Yo>, les {STORY_COUNT} histoires
       </>,
       <>Les quatre jeux</>,
+      <>
+        Le mot du jour et le <Yo>{PROVERB}</Yo> (proverbe) du jour, avec leur sens
+      </>,
     ],
     proItems: [
       <>Les {UNIT_COUNT - 1} autres unités du cours</>,
-      <>Une voix IA de synthèse vocale pour le yorùbá sur les mots des leçons, l’alphabet et le cours sur les tons</>,
+      <>Une voix IA de synthèse vocale pour le yorùbá sur les mots des leçons, l’alphabet, le cours sur les tons, le mot du jour et le proverbe</>,
       <>
         <Yo>{ALPHABET}</Yo>, le guide de l’alphabet
       </>,
       <>
         <Yo>{TONE_MARKS}</Yo>, le cours sur les tons
       </>,
-      <>
-        Le sens du mot du jour et du <Yo>{PROVERB}</Yo> (proverbe) du jour
-      </>,
+      <>Un bouclier de série gratuit chaque semaine</>,
     ],
   },
   faq: {

@@ -161,19 +161,20 @@ export const pt: Copy = {
         <Yo>{STORIES}</Yo>, as {STORY_COUNT} histórias
       </>,
       <>Os quatro jogos</>,
+      <>
+        A palavra do dia e o <Yo>{PROVERB}</Yo> (provérbio) do dia, com o significado
+      </>,
     ],
     proItems: [
       <>As outras {UNIT_COUNT - 1} unidades do curso</>,
-      <>Uma voz de IA de texto para fala para o iorubá nas palavras das lições, no alfabeto e no curso de tons</>,
+      <>Uma voz de IA de texto para fala para o iorubá nas palavras das lições, no alfabeto, no curso de tons, na palavra do dia e no provérbio</>,
       <>
         <Yo>{ALPHABET}</Yo>, o guia do alfabeto
       </>,
       <>
         <Yo>{TONE_MARKS}</Yo>, o curso de tons
       </>,
-      <>
-        O significado da palavra do dia e do <Yo>{PROVERB}</Yo> (provérbio) do dia
-      </>,
+      <>Um escudo de sequência grátis toda semana</>,
     ],
   },
   faq: {

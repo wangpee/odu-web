@@ -159,19 +159,20 @@ export const en: Copy = {
         <Yo>{STORIES}</Yo>, all {STORY_COUNT} stories
       </>,
       <>The four games</>,
+      <>
+        The word of the day and the daily <Yo>{PROVERB}</Yo> (proverb), with their meanings
+      </>,
     ],
     proItems: [
       <>The other {UNIT_COUNT - 1} units of the course</>,
-      <>An AI text-to-speech voice for {LANGUAGE} on lesson words, the alphabet and the tone course</>,
+      <>An AI text-to-speech voice for {LANGUAGE} on lesson words, the alphabet, the tone course, the word of the day and the proverb</>,
       <>
         <Yo>{ALPHABET}</Yo>, the alphabet guide
       </>,
       <>
         <Yo>{TONE_MARKS}</Yo>, the tone course
       </>,
-      <>
-        Meanings for the word of the day and the daily <Yo>{PROVERB}</Yo> (proverb)
-      </>,
+      <>A free streak shield every week</>,
     ],
   },
   faq: {
